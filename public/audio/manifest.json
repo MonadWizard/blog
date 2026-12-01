@@ -3476,182 +3476,182 @@
   "jstep:apache-kafka-mastery-journey:9": {
     "file": "audio/839acfa22ec48478.mp3",
     "segmentsFile": "audio/839acfa22ec48478.json",
-    "hash": "8a69da0a9b7302458874839c35efb18930536c80e71f35242598793c32c514a4",
+    "hash": "473cd740b52a00b2c48abd07073b984817ef657beb5464a597b93d7c73854b93",
     "chars": 1475,
     "segments": 18,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:50:30Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:03:20Z"
   },
   "jstep:apache-kafka-mastery-journey:10": {
     "file": "audio/1ab53ca0d28dda94.mp3",
     "segmentsFile": "audio/1ab53ca0d28dda94.json",
-    "hash": "53777cc4339b477761a680ada9d25f93862d2495532c0c8dfe3c596c7edbf13c",
+    "hash": "8fcb4e97774f78e77e93ec387932f040709dd9821bf0aa25c88f8ff56622fa52",
     "chars": 1569,
     "segments": 17,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:50:39Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:03:42Z"
   },
   "jstep:apache-kafka-mastery-journey:11": {
     "file": "audio/8ab6884f3ca5c78f.mp3",
     "segmentsFile": "audio/8ab6884f3ca5c78f.json",
-    "hash": "f9c20b415f987722d068ab045cd915fe438e2822336ee9c3e5583dd4a4a59721",
+    "hash": "25677042ed535207928bf4dc8621fe6a085499a20dbeaa098276facb19db260f",
     "chars": 2095,
     "segments": 19,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:50:56Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:04:07Z"
   },
   "jstep:apache-kafka-mastery-journey:12": {
     "file": "audio/7ce3f66583531ad8.mp3",
     "segmentsFile": "audio/7ce3f66583531ad8.json",
-    "hash": "fc29924c5af3f05850bf8988901151a69faf06d0d37631d8d1f960524edbd411",
+    "hash": "20617af483e405b742fe84e7994a23cfdb5c3a39e079aa414740925cb82fc7b6",
     "chars": 1362,
     "segments": 18,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:51:07Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:04:26Z"
   },
   "jstep:apache-kafka-mastery-journey:13": {
     "file": "audio/ea18e4aab042f67e.mp3",
     "segmentsFile": "audio/ea18e4aab042f67e.json",
-    "hash": "cdfd4b26ebe3baea63fe4bf63b252b3060710b37b2065b3b22ffc626de7bf4e7",
+    "hash": "dd797345cb1ef292fb6b25074eeb0e82f4b47914f5ec181ffc08a184ba8862ea",
     "chars": 1587,
     "segments": 18,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:51:19Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:04:47Z"
   },
   "jstep:apache-kafka-mastery-journey:14": {
     "file": "audio/e96a472bdef0d86b.mp3",
     "segmentsFile": "audio/e96a472bdef0d86b.json",
-    "hash": "6d2dd89b2ef93b83bf74ff3b34bee6802a8f0b49cbd614831cdf92ed13bb2bd7",
+    "hash": "a67310c9d6911b2c3442c83bb3530a41b4a7b2456945c4dacfe1a9477b664f78",
     "chars": 929,
     "segments": 11,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:51:29Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:05:07Z"
   },
   "jstep:apache-kafka-mastery-journey:15": {
     "file": "audio/279ff8ae6fd514b6.mp3",
     "segmentsFile": "audio/279ff8ae6fd514b6.json",
-    "hash": "269d873437479ac278db46fe5f4ed26515b99b21efe1de2f4669a64cd73a47cc",
+    "hash": "a9cd1d3d5b50db4d6ee778e91a100fc298a1e5a370be1382cd8b7198df620963",
     "chars": 2146,
     "segments": 20,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:51:42Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:05:31Z"
   },
   "jstep:apache-kafka-mastery-journey:16": {
     "file": "audio/2c98a6e244229680.mp3",
     "segmentsFile": "audio/2c98a6e244229680.json",
-    "hash": "d4e0624884649e29e6c0d419890cbeaf7b8f158d86a0fa71e377b974653b3654",
+    "hash": "3407b40584acf514cb6c5dc8e9d2dfce335d917bca0e318451c83f91a588682a",
     "chars": 1286,
     "segments": 14,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:51:52Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:05:48Z"
   },
   "jstep:apache-kafka-mastery-journey:17": {
     "file": "audio/418358df1b92cfcd.mp3",
     "segmentsFile": "audio/418358df1b92cfcd.json",
-    "hash": "fdb890d051a2d25b4cde0fc712c22ffebfa4b492b00edbe520f17a3e88102e2f",
+    "hash": "c9d1bb94a2261b18219884a902ab67e7530a0c236cb0ae7e00469c36332f38f2",
     "chars": 461,
     "segments": 4,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:52:00Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:05:58Z"
   },
   "jstep:apache-kafka-mastery-journey:18": {
     "file": "audio/5838ba14c5bad9c4.mp3",
     "segmentsFile": "audio/5838ba14c5bad9c4.json",
-    "hash": "8ac69fe7bd1f5958874c64e6f65278f6f08e8808804b4b90ca1d3101f334cfe1",
+    "hash": "d27562b314cbd789718101fbc8706384134b66461ecefaff1dd000fe88a7fa1f",
     "chars": 1635,
     "segments": 15,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:52:11Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:06:18Z"
   },
   "jstep:apache-kafka-mastery-journey:19": {
     "file": "audio/4db636687f1a6e92.mp3",
     "segmentsFile": "audio/4db636687f1a6e92.json",
-    "hash": "febcffc5f873f3e7c8ee84d9702a5dce3b075c4ac86c704cadd9723e165a6782",
+    "hash": "290bb212bceb209a92ff27a39a4b2b37f32f6bb250ffcd68fdfa08b465bf3a65",
     "chars": 1666,
     "segments": 14,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:52:20Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:06:31Z"
   },
   "jstep:apache-kafka-mastery-journey:20": {
     "file": "audio/1998e15212ac8b2e.mp3",
     "segmentsFile": "audio/1998e15212ac8b2e.json",
-    "hash": "d5f60254e869e49482b613ba51d9a2fbffe0e6e39ca20ce7e55c357b0b80fa6a",
+    "hash": "83f6b53e8f86a3f1edca346877125971bbfbbc5aeb0f0412fec78967f6096253",
     "chars": 1760,
     "segments": 15,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:52:32Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:06:46Z"
   },
   "jstep:apache-kafka-mastery-journey:21": {
     "file": "audio/bd276e343bea1b48.mp3",
     "segmentsFile": "audio/bd276e343bea1b48.json",
-    "hash": "c684fe67f85cc9f95cc37a29bca9f72babe242b06fd6cb9eb03259f9baabc9aa",
+    "hash": "a8a4d1e9398b3888a6e32bf1bb788f504209c3125abefed577fbe2f30b2eca31",
     "chars": 1827,
     "segments": 16,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:52:46Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:06:59Z"
   },
   "jstep:apache-kafka-mastery-journey:22": {
     "file": "audio/26ae80e08236a9f9.mp3",
     "segmentsFile": "audio/26ae80e08236a9f9.json",
-    "hash": "cf54a4dedd0375402d0e9c8d9aaadf029936d6c3c3283764f6024b661ea059bc",
+    "hash": "aa3f02aa04c672a794b155f28ba8ccdd2c69406b71cd2a39153f7b101027e059",
     "chars": 1513,
     "segments": 14,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:52:59Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:07:10Z"
   },
   "jstep:apache-kafka-mastery-journey:23": {
     "file": "audio/3a520c3f9f0c4a31.mp3",
     "segmentsFile": "audio/3a520c3f9f0c4a31.json",
-    "hash": "42d70eb1f3d92d07b7073135783ddc9aefea8786012744876abb5956d52e4e4f",
+    "hash": "e667921903cc31c8aec66b84697ea0f6a9f20c48aaeb3cddd7797dbf0821f706",
     "chars": 873,
     "segments": 13,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:53:06Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:08:24Z"
   },
   "jstep:apache-kafka-mastery-journey:24": {
     "file": "audio/051c7d9c2bc560e5.mp3",
     "segmentsFile": "audio/051c7d9c2bc560e5.json",
-    "hash": "11ad64425d67ab349152ec5a8899a3f2c376f7b814b0c7cd229029483ea7cd36",
+    "hash": "3727e2089e01f684f16d5d53ebca31ded5b0d5f4c65db38b5d373a823c074a19",
     "chars": 1717,
     "segments": 21,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:53:20Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:08:37Z"
   },
   "jstep:apache-kafka-mastery-journey:25": {
     "file": "audio/6287d51643ad45db.mp3",
     "segmentsFile": "audio/6287d51643ad45db.json",
-    "hash": "9886c3e6ffeb61297f89566e4e24089f08d5dd9ffff6e61ae9a0f9e9381af54f",
+    "hash": "cfaff3c5bbe080e666ba5812f077acc4bd0c536d3bcf7177a97fbd7f03807a33",
     "chars": 1297,
     "segments": 9,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:53:31Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:08:47Z"
   },
   "jstep:apache-kafka-mastery-journey:26": {
     "file": "audio/9b20ae5617a76ed4.mp3",
     "segmentsFile": "audio/9b20ae5617a76ed4.json",
-    "hash": "2c82aee10db4b0a89803a550234de3198a3438de37d6e1d4bea38dcb20939115",
+    "hash": "1490c81fdc07c44000f69c42c2469b93efea8451e65388d49c633736669dace9",
     "chars": 468,
     "segments": 4,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:53:36Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:08:53Z"
   },
   "jstep:apache-kafka-mastery-journey:27": {
     "file": "audio/1c9b467baa00c731.mp3",
     "segmentsFile": "audio/1c9b467baa00c731.json",
-    "hash": "e35c223a190a4e321b2d0c136d1ffcdc513639bf80d5719f8dd565433082ebd2",
+    "hash": "743304fe3a7ece78a1ec38b7a45df1c75190a0148025f761a488154f1b25f835",
     "chars": 1670,
     "segments": 16,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:53:47Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:09:06Z"
   },
   "jstep:apache-kafka-mastery-journey:28": {
     "file": "audio/1b18b0dbb334e31c.mp3",
     "segmentsFile": "audio/1b18b0dbb334e31c.json",
-    "hash": "e8c4c946fa931a80da719e49c76534346c3aa5b2ddc0df971ebf229aefd76f7f",
+    "hash": "6f0a54a0d35c9149c391c693ffabbdd6b91e3e8cf31bd7c72355e4db39d3dd88",
     "chars": 1580,
     "segments": 17,
-    "voice": "bn-BD-PradeepNeural",
-    "generatedAt": "2026-11-18T19:54:00Z"
+    "voice": "bn-in-podcaster-1",
+    "generatedAt": "2026-12-01T08:09:18Z"
   },
   "jstep:apache-kafka-mastery-journey:29": {
     "file": "audio/a50affbb62c9d590.mp3",

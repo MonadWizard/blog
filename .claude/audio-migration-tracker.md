@@ -9,15 +9,15 @@ free tier only. A clip not yet redone keeps its edge-tts audio.
 <!-- AUTO:START -->
 _Auto-updated by `scripts/generate_audio.py` (TTS_ENGINE=gemini). Last run: 2026-12-01._
 
-**Overall: 9 / 1256 items on Gemini (1%)** · still edge-tts: 1247
+**Overall: 29 / 1256 items on Gemini (2%)** · still edge-tts: 1227
 
-~1319 requests left (~66 days at 20/day)
+~1299 requests left (~65 days at 20/day)
 
-Next up: `jstep:apache-kafka-mastery-journey:9`
+Next up: `jstep:apache-kafka-mastery-journey:29`
 
 | Section | Gemini | Edge | Total | Done |
 |---|---|---|---|---|
-| Journey: apache-kafka-mastery-journey | 9 | 139 | 148 | 6% |
+| Journey: apache-kafka-mastery-journey | 29 | 119 | 148 | 20% |
 | Journey: git-mastery-journey | 0 | 369 | 369 | 0% |
 | Journey: security-mastery-journey | 0 | 491 | 491 | 0% |
 | Journey: system-design-mastery-journey | 0 | 240 | 240 | 0% |
@@ -27,7 +27,7 @@ Next up: `jstep:apache-kafka-mastery-journey:9`
 
 | Date | Items moved to Gemini |
 |---|---|
-| 2026-12-01 | 9 |
+| 2026-12-01 | 29 |
 <!-- AUTO:END -->
 
 ## Next steps
@@ -45,3 +45,4 @@ unchecked step, and record what you did or improved below.
 
 - 2026-12-01 — Migration set up: Gemini engine in `scripts/generate_audio.py` (TTS_ENGINE=gemini), daily workflow `.github/workflows/gemini-audio.yml` (08:30 UTC), this tracker. Free tier confirmed by Google's 429 ("generate_content_free_tier_requests, limit: 10"). Today's quota was used by testing, so the first real batch is the next run.
 - 2026-12-01 — Added model fallback: flash-tts → flash-lite-tts (same `bn-in-podcaster-1` voice, separate free daily limit) ≈ 20 requests/day. 3.1/2.5 TTS models don't have this voice, so they're not used.
+- 2026-12-01 — 14:03 local batch after quota reset: 20 more Kafka steps (flash then flash-lite). Total 29/1256. Next: `jstep:apache-kafka-mastery-journey:29`. Only one Google project may be used (user offered projects 2/3 to run in addition — declined; switching to a single other project is fine if the user picks one).
