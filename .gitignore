@@ -25,3 +25,5 @@ pnpm-debug.log*
 
 # python venv for TTS
 .venv/
+.cache/
+__pycache__/

@@ -27,6 +27,14 @@ npm run build      # outputs to dist/
 npm run preview    # serve dist/ locally at localhost:4321
 ```
 
+## Audio (Bangla narration)
+
+- Voice: Gemini TTS `gemini-3.8-flash-tts`, voice `bn-in-podcaster-1`, **free tier only** (no billing).
+- Free tier = 10 requests/day per project (more API keys in the same project don't add quota). Resets at midnight Pacific.
+- `.github/workflows/gemini-audio.yml` runs daily 08:30 UTC: journeys first, then blogs; commits `public/audio/` and dispatches deploy. Needs repo secret `GEMINI_API_KEY`.
+- Local: `npm run audio:gemini` (key in gitignored `.env`), tests: `npm run test:audio`. `npm run audio` = old edge-tts engine.
+- Items not yet redone keep their edge-tts audio. Request clips cache in `.cache/gemini-tts` so a long item resumes next day.
+
 ## Directory Structure
 
 ```

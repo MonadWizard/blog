@@ -1,0 +1,62 @@
+name: Daily Gemini Bangla audio
+
+# Gemini TTS free tier = 10 requests/day per project, reset at midnight Pacific
+# (07:00–08:00 UTC). Each run uses that day's limit — journeys first, then
+# blogs — commits the new audio and redeploys. Unfinished items keep their old
+# audio; finished request clips are cached so a long item resumes next day.
+on:
+  schedule:
+    - cron: '30 8 * * *' # 14:30 Dhaka
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write # to start the deploy workflow
+
+concurrency:
+  group: gemini-audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore unfinished request clips
+        uses: actions/cache@v4
+        with:
+          path: .cache/gemini-tts
+          key: gemini-tts-${{ github.run_id }}
+          restore-keys: gemini-tts-
+
+      - name: Ensure ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Unit tests
+        run: python3 -m unittest scripts/test_generate_audio.py
+
+      - name: Generate today's audio
+        env:
+          TTS_ENGINE: gemini
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/generate_audio.py
+
+      - name: Commit, push and deploy
+        if: ${{ !cancelled() }} # keep the items that did finish even if one failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add public/audio
+          if git diff --cached --quiet; then echo "No new audio today."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Gemini Bangla audio: daily batch $(date -u +%F)"
+          git pull --rebase
+          git push
+          # Pushes made with GITHUB_TOKEN don't trigger other workflows; dispatch does.
+          gh workflow run deploy.yml --ref main

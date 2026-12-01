@@ -30,8 +30,13 @@ import re
 import sys
 import json
 import time
+import base64
 import hashlib
 import asyncio
+import shutil
+import subprocess
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,7 +45,14 @@ JOURNEY_DIR = ROOT / "src/content/journey"
 OUT_DIR = ROOT / "public/audio"
 MANIFEST_PATH = OUT_DIR / "manifest.json"
 
-VOICE = os.environ.get("TTS_VOICE", "bn-BD-PradeepNeural")
+# TTS_ENGINE=gemini → Google Gemini TTS (free tier: 10 requests/day/model, one
+# request ≈ GEMINI_CHARS of text). Default "edge" keeps the edge-tts behaviour.
+ENGINE = os.environ.get("TTS_ENGINE", "edge").lower()
+GEMINI_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+GEMINI_CHARS = int(os.environ.get("GEMINI_CHARS", "4000"))
+GEMINI_BYTES_PER_SEC = 64000 / 8  # clips are encoded as 64 kbit/s CBR mp3
+CACHE_DIR = ROOT / ".cache/gemini-tts"  # finished request clips; lets big items span days
+VOICE = os.environ.get("TTS_VOICE", "bn-in-podcaster-1" if ENGINE == "gemini" else "bn-BD-PradeepNeural")
 RATE = os.environ.get("TTS_RATE", "+0%")
 SEGMENT_MODE = os.environ.get("TTS_SEGMENT", "sentence").lower()
 MAX_BYTES = 4500
@@ -171,6 +183,38 @@ def segment_text(text: str):
     return segments
 
 
+def group_segments(segments, max_chars):
+    """Pack consecutive segments (joined by spaces) into groups of <= max_chars.
+    Gemini's free tier counts requests, so one request carries many sentences."""
+    groups, cur = [], []
+    for seg in segments:
+        if cur and len(" ".join(cur + [seg])) > max_chars:
+            groups.append(cur)
+            cur = []
+        cur.append(seg)
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def spread_timing(segments, duration, start):
+    """Gemini returns one clip per request with no word timestamps, so each
+    sentence's share of the clip is estimated from its length (the player only
+    needs approximate karaoke timing)."""
+    total = sum(len(s) for s in segments) or 1
+    timed, t = [], start
+    for seg in segments:
+        d = duration * len(seg) / total
+        timed.append({"text": seg, "t": round(t, 3), "d": round(d, 3)})
+        t += d
+    return timed
+
+
+def is_daily_quota(error_body):
+    """Per-minute limits pass after a short wait; the per-day one does not."""
+    return "PerDay" in error_body
+
+
 # ---- collect items ---------------------------------------------------------
 
 def list_files(d: Path, exts):
@@ -276,6 +320,80 @@ async def synth_item(edge_tts, segments):
     return [b for _, b in results]
 
 
+# ---- synthesis (Gemini) ----------------------------------------------------
+
+class DailyQuotaExceeded(Exception):
+    pass
+
+
+def gemini_pcm(text, tries=6) -> bytes:
+    """One Gemini TTS request → raw 16-bit 24 kHz mono PCM."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    body = json.dumps({
+        "contents": [{"role": "user", "parts": [{"text": text}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "responseFormat": {"audio": {"mimeType": "AUDIO_L16", "sampleRate": 24000}},
+            "speechConfig": {"voiceConfig": {"voice": VOICE}},
+        },
+    }).encode("utf-8")
+    headers = {"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"}
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, body, headers), timeout=600) as r:
+                data = json.load(r)
+            return base64.b64decode(data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode("utf-8", "replace")
+            if e.code == 429 and is_daily_quota(msg):
+                raise DailyQuotaExceeded(msg) from None
+            if e.code in (429, 500, 503) and attempt < tries - 1:
+                log(f"    Gemini {e.code}, waiting 65s (try {attempt + 1}/{tries})")
+                time.sleep(65)
+                continue
+            raise RuntimeError(f"Gemini TTS {e.code}: {msg[:400]}") from None
+    raise RuntimeError("Gemini TTS: out of retries")
+
+
+def pcm_to_mp3(pcm: bytes, out: Path):
+    """64 kbit/s CBR mp3 with no Xing/ID3 header, so clips can be concatenated."""
+    tmp = out.with_suffix(".tmp")
+    if shutil.which("ffmpeg"):
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",
+               "-i", "pipe:0", "-b:a", "64k", "-write_xing", "0", "-id3v2_version", "0",
+               "-f", "mp3", str(tmp)]
+    else:  # GStreamer fallback (no ffmpeg on the dev machine)
+        cmd = ["gst-launch-1.0", "-q", "fdsrc", "fd=0", "!", "rawaudioparse", "format=pcm",
+               "pcm-format=s16le", "sample-rate=24000", "num-channels=1", "!", "audioconvert",
+               "!", "lamemp3enc", "target=bitrate", "bitrate=64", "cbr=true", "!", "filesink",
+               f"location={tmp}"]
+    subprocess.run(cmd, input=pcm, check=True, capture_output=True)
+    tmp.rename(out)
+
+
+def gemini_item(segments):
+    """→ (mp3 bytes, timed segments, duration). Each request's clip is cached,
+    so an item interrupted by the daily limit resumes where it stopped."""
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    groups = group_segments(segments, GEMINI_CHARS)
+    audio, timed, t = bytearray(), [], 0.0
+    for n, group in enumerate(groups, 1):
+        text = " ".join(group)
+        if not re.search(r"\w", text, re.UNICODE):
+            timed += spread_timing(group, 0.0, t)
+            continue
+        clip = CACHE_DIR / (hashlib.sha256(f"{GEMINI_MODEL}|{VOICE}|{text}".encode("utf-8")).hexdigest()[:24] + ".mp3")
+        if not clip.exists():
+            log(f"    request {n}/{len(groups)} ({len(text):,} chars)")
+            pcm_to_mp3(gemini_pcm(text), clip)
+        buf = clip.read_bytes()
+        d = len(buf) / GEMINI_BYTES_PER_SEC
+        timed += spread_timing(group, d, t)
+        audio += buf
+        t += d
+    return bytes(audio), timed, t
+
+
 # ---- main ------------------------------------------------------------------
 
 def main():
@@ -289,7 +407,10 @@ def main():
             manifest = {}
 
     edge_tts = None
-    if not DRY:
+    if ENGINE == "gemini" and not DRY and not os.environ.get("GEMINI_API_KEY"):
+        log("GEMINI_API_KEY is not set (put it in .env).")
+        sys.exit(1)
+    if not DRY and ENGINE != "gemini":
         try:
             import edge_tts as _e
             edge_tts = _e
@@ -299,10 +420,12 @@ def main():
             log("Then run `npm run audio` again. (Use --dry to preview without it.)")
             sys.exit(1)
 
-    items = [it for it in (collect_blog() + collect_journey()) if not it["draft"] and it["text"]]
+    # Journeys first, then blogs (Gemini's daily limit works through them in this order).
+    items = [it for it in (collect_journey() + collect_blog()) if not it["draft"] and it["text"]]
     if ONLY:
         items = [it for it in items if ONLY in it["key"]]
     seen, generated, skipped, too_large, total_chars, failed = set(), 0, 0, 0, 0, 0
+    quota_hit, waiting = False, 0
 
     for item in items:
         chars = len(item["text"])
@@ -326,6 +449,9 @@ def main():
                 and (ROOT / "public" / json_file).exists()):
             skipped += 1
             continue
+        if quota_hit:
+            waiting += 1  # keeps its current audio until a later run
+            continue
 
         total_chars += chars
         if DRY:
@@ -339,14 +465,17 @@ def main():
 
         log(f"Generating: {item['key']} — {len(segments)} segments, {chars:,} chars")
         try:
-            buffers = asyncio.run(synth_item(edge_tts, segments))
-            timed, t = [], 0.0
-            audio = bytearray()
-            for buf, seg in zip(buffers, segments):
-                d = len(buf) / BYTES_PER_SEC
-                timed.append({"text": seg, "t": round(t, 3), "d": round(d, 3)})
-                audio.extend(buf)
-                t += d
+            if ENGINE == "gemini":
+                audio, timed, t = gemini_item(segments)
+            else:
+                buffers = asyncio.run(synth_item(edge_tts, segments))
+                timed, t = [], 0.0
+                audio = bytearray()
+                for buf, seg in zip(buffers, segments):
+                    d = len(buf) / BYTES_PER_SEC
+                    timed.append({"text": seg, "t": round(t, 3), "d": round(d, 3)})
+                    audio.extend(buf)
+                    t += d
             mp3_path.write_bytes(bytes(audio))
             (ROOT / "public" / json_file).write_text(json.dumps(
                 {"voice": VOICE, "rate": RATE, "computedDuration": round(t, 3),
@@ -357,6 +486,12 @@ def main():
                 "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             }
             generated += 1
+            if ENGINE == "gemini":
+                shutil.rmtree(CACHE_DIR, ignore_errors=True)  # item done; its clips aren't needed
+        except DailyQuotaExceeded:
+            log("Gemini free-tier daily limit reached — stopping; the next run continues from here.")
+            quota_hit, waiting = True, waiting + 1
+            continue
         except Exception as e:  # noqa
             print(f"[tts] FAILED for {item['key']}: {e}", file=sys.stderr)
             failed += 1
@@ -375,7 +510,8 @@ def main():
 
     log(f"{'[dry-run] ' if DRY else ''}Done. generated={generated}, unchanged={skipped}, "
         f"over-cap={too_large}, failed={failed}, audio-items={len(seen)}, "
-        f"chars this run={total_chars:,} (FREE via edge-tts)")
+        f"chars this run={total_chars:,} (engine={ENGINE}, voice={VOICE})"
+        + (f", waiting for tomorrow={waiting}" if quota_hit else ""))
     if failed:
         log(f"{failed} item(s) failed — re-run `npm run audio` to retry just those.")
         sys.exit(1)

@@ -11,6 +11,8 @@
     "preview": "astro preview",
     "audio": "bash scripts/audio.sh",
     "audio:google": "node scripts/generate-audio.mjs",
+    "audio:gemini": "TTS_ENGINE=gemini bash scripts/audio.sh",
+    "test:audio": "python3 -m unittest scripts/test_generate_audio.py",
     "astro": "astro"
   },
   "dependencies": {
