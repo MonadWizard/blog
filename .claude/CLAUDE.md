@@ -31,8 +31,8 @@ npm run preview    # serve dist/ locally at localhost:4321
 
 **Every session: read `.claude/audio-migration-tracker.md` first.** It tracks the edge-tts → Gemini migration (auto-updated progress + hand-kept next steps). Continue from its first unchecked next step, and log what you did or improved in its notes section. Never edit inside the `AUTO:START/END` block.
 
-- Voice: Gemini TTS `gemini-3.8-flash-tts`, voice `bn-in-podcaster-1`, **free tier only** (no billing).
-- Free tier = 10 requests/day per project (more API keys in the same project don't add quota). Resets at midnight Pacific.
+- Voice: Gemini TTS `gemini-3.8-flash-tts`, falling back to `gemini-3.8-flash-lite-tts` (same voice `bn-in-podcaster-1`), **free tier only** (no billing).
+- Free tier = 10 requests/day per model per project (~20/day with both models). Use one project/key only. Resets at midnight Pacific.
 - `.github/workflows/gemini-audio.yml` runs daily 08:30 UTC: journeys first, then blogs; commits `public/audio/` and dispatches deploy. Needs repo secret `GEMINI_API_KEY`.
 - Local: `npm run audio:gemini` (key in gitignored `.env`), tests: `npm run test:audio`. `npm run audio` = old edge-tts engine.
 - Items not yet redone keep their edge-tts audio. Request clips cache in `.cache/gemini-tts` so a long item resumes next day.

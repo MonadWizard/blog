@@ -42,6 +42,7 @@ class Tracker(unittest.TestCase):
             requests_left=2,
             history={"2026-12-01": 1},
             today="2026-12-01",
+            daily=10,
         )
         for line in [
             "**Overall: 1 / 3 items on Gemini (33%)**",
@@ -64,6 +65,13 @@ class Tracker(unittest.TestCase):
         md = ga.splice_tracker(None, "new")
         self.assertIn("<!-- AUTO:START -->\nnew\n<!-- AUTO:END -->", md)
         self.assertIn("## Next steps", md)
+
+
+class PickModel(unittest.TestCase):
+    def test_uses_first_model_whose_daily_limit_is_not_used_up(self):
+        self.assertEqual(ga.pick_model(["flash", "lite"], set()), "flash")
+        self.assertEqual(ga.pick_model(["flash", "lite"], {"flash"}), "lite")
+        self.assertIsNone(ga.pick_model(["flash", "lite"], {"flash", "lite"}))
 
 
 if __name__ == "__main__":

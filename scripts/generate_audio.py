@@ -50,7 +50,10 @@ TRACKER_PATH = ROOT / ".claude/audio-migration-tracker.md"
 # TTS_ENGINE=gemini → Google Gemini TTS (free tier: 10 requests/day/model, one
 # request ≈ GEMINI_CHARS of text). Default "edge" keeps the edge-tts behaviour.
 ENGINE = os.environ.get("TTS_ENGINE", "edge").lower()
-GEMINI_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+# Both 3.8 TTS models have the bn-in-podcaster-1 voice and separate free daily
+# limits; the second is used once the first is used up for the day.
+GEMINI_MODELS = [m.strip() for m in os.environ.get(
+    "GEMINI_TTS_MODELS", "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",") if m.strip()]
 GEMINI_CHARS = int(os.environ.get("GEMINI_CHARS", "4000"))
 GEMINI_BYTES_PER_SEC = 64000 / 8  # clips are encoded as 64 kbit/s CBR mp3
 CACHE_DIR = ROOT / ".cache/gemini-tts"  # finished request clips; lets big items span days
@@ -217,14 +220,14 @@ def is_daily_quota(error_body):
     return "PerDay" in error_body
 
 
-DAILY_REQUESTS = 10  # Gemini TTS free tier, per project per model
+DAILY_REQUESTS = 10 * len(GEMINI_MODELS)  # free tier: 10/day per model, per project
 
 
 def _pct(done, total):
     return f"{round(100 * done / total) if total else 100}%"
 
 
-def render_tracker(rows, requests_left, history, today):
+def render_tracker(rows, requests_left, history, today, daily=DAILY_REQUESTS):
     """Markdown progress block. rows = [(key, on_gemini)] in generation order,
     history = {date: items moved to Gemini that day}."""
     sections = {}
@@ -234,14 +237,14 @@ def render_tracker(rows, requests_left, history, today):
         sections.setdefault(name, [0, 0])[0 if done else 1] += 1
     total, gem = len(rows), sum(1 for _, d in rows if d)
     nxt = next((k for k, d in rows if not d), None)
-    days = -(-requests_left // DAILY_REQUESTS)
+    days = -(-requests_left // daily)
     out = [
         f"_Auto-updated by `scripts/generate_audio.py` (TTS_ENGINE=gemini). Last run: {today}._",
         "",
         f"**Overall: {gem} / {total} items on Gemini ({_pct(gem, total)})**"
         f" · still edge-tts: {total - gem}",
         "",
-        f"~{requests_left} requests left (~{days} day{'s' if days != 1 else ''} at {DAILY_REQUESTS}/day)",
+        f"~{requests_left} requests left (~{days} day{'s' if days != 1 else ''} at {daily}/day)",
         "",
         f"Next up: `{nxt}`" if nxt else "**All audio is on the Gemini voice.**",
         "",
@@ -259,7 +262,7 @@ TRACKER_START, TRACKER_END = "<!-- AUTO:START -->", "<!-- AUTO:END -->"
 TRACKER_TEMPLATE = f"""# Gemini Bangla audio migration tracker
 
 Goal: every narration clip (journeys first, then blogs) moves from the edge-tts
-voice to the Gemini Bangla voice (`gemini-3.8-flash-tts`, `bn-in-podcaster-1`),
+voice to the Gemini Bangla voice (`gemini-3.8-flash-tts`, then `gemini-3.8-flash-lite-tts`; voice `bn-in-podcaster-1`),
 free tier only. A clip not yet redone keeps its edge-tts audio.
 
 ## Progress
@@ -397,9 +400,30 @@ class DailyQuotaExceeded(Exception):
     pass
 
 
+def pick_model(models, exhausted):
+    """Each TTS model has its own free daily limit; use them in order."""
+    return next((m for m in models if m not in exhausted), None)
+
+
+EXHAUSTED_MODELS = set()
+
+
 def gemini_pcm(text, tries=6) -> bytes:
+    """One request on the first model with free quota left today → raw PCM."""
+    while True:
+        model = pick_model(GEMINI_MODELS, EXHAUSTED_MODELS)
+        if model is None:
+            raise DailyQuotaExceeded("every model's free daily limit is used up")
+        try:
+            return gemini_request(model, text, tries)
+        except DailyQuotaExceeded:
+            log(f"    {model}: free daily limit reached, switching model")
+            EXHAUSTED_MODELS.add(model)
+
+
+def gemini_request(model, text, tries) -> bytes:
     """One Gemini TTS request → raw 16-bit 24 kHz mono PCM."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = json.dumps({
         "contents": [{"role": "user", "parts": [{"text": text}]}],
         "generationConfig": {
@@ -453,7 +477,7 @@ def gemini_item(segments):
         if not re.search(r"\w", text, re.UNICODE):
             timed += spread_timing(group, 0.0, t)
             continue
-        clip = CACHE_DIR / (hashlib.sha256(f"{GEMINI_MODEL}|{VOICE}|{text}".encode("utf-8")).hexdigest()[:24] + ".mp3")
+        clip = CACHE_DIR / (hashlib.sha256(f"{VOICE}|{text}".encode("utf-8")).hexdigest()[:24] + ".mp3")
         if not clip.exists():
             log(f"    request {n}/{len(groups)} ({len(text):,} chars)")
             pcm_to_mp3(gemini_pcm(text), clip)
