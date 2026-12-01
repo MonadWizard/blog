@@ -29,6 +29,8 @@ npm run preview    # serve dist/ locally at localhost:4321
 
 ## Audio (Bangla narration)
 
+**Every session: read `.claude/audio-migration-tracker.md` first.** It tracks the edge-tts → Gemini migration (auto-updated progress + hand-kept next steps). Continue from its first unchecked next step, and log what you did or improved in its notes section. Never edit inside the `AUTO:START/END` block.
+
 - Voice: Gemini TTS `gemini-3.8-flash-tts`, voice `bn-in-podcaster-1`, **free tier only** (no billing).
 - Free tier = 10 requests/day per project (more API keys in the same project don't add quota). Resets at midnight Pacific.
 - `.github/workflows/gemini-audio.yml` runs daily 08:30 UTC: journeys first, then blogs; commits `public/audio/` and dispatches deploy. Needs repo secret `GEMINI_API_KEY`.

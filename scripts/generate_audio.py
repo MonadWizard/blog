@@ -33,6 +33,7 @@ import time
 import base64
 import hashlib
 import asyncio
+from collections import Counter
 import shutil
 import subprocess
 import urllib.error
@@ -44,6 +45,7 @@ BLOG_DIR = ROOT / "src/content/blog"
 JOURNEY_DIR = ROOT / "src/content/journey"
 OUT_DIR = ROOT / "public/audio"
 MANIFEST_PATH = OUT_DIR / "manifest.json"
+TRACKER_PATH = ROOT / ".claude/audio-migration-tracker.md"
 
 # TTS_ENGINE=gemini → Google Gemini TTS (free tier: 10 requests/day/model, one
 # request ≈ GEMINI_CHARS of text). Default "edge" keeps the edge-tts behaviour.
@@ -215,10 +217,79 @@ def is_daily_quota(error_body):
     return "PerDay" in error_body
 
 
+DAILY_REQUESTS = 10  # Gemini TTS free tier, per project per model
+
+
+def _pct(done, total):
+    return f"{round(100 * done / total) if total else 100}%"
+
+
+def render_tracker(rows, requests_left, history, today):
+    """Markdown progress block. rows = [(key, on_gemini)] in generation order,
+    history = {date: items moved to Gemini that day}."""
+    sections = {}
+    for key, done in rows:
+        kind, rest = key.split(":", 1)
+        name = f"Journey: {rest.rsplit(':', 1)[0]}" if kind == "jstep" else "Blogs"
+        sections.setdefault(name, [0, 0])[0 if done else 1] += 1
+    total, gem = len(rows), sum(1 for _, d in rows if d)
+    nxt = next((k for k, d in rows if not d), None)
+    days = -(-requests_left // DAILY_REQUESTS)
+    out = [
+        f"_Auto-updated by `scripts/generate_audio.py` (TTS_ENGINE=gemini). Last run: {today}._",
+        "",
+        f"**Overall: {gem} / {total} items on Gemini ({_pct(gem, total)})**"
+        f" · still edge-tts: {total - gem}",
+        "",
+        f"~{requests_left} requests left (~{days} day{'s' if days != 1 else ''} at {DAILY_REQUESTS}/day)",
+        "",
+        f"Next up: `{nxt}`" if nxt else "**All audio is on the Gemini voice.**",
+        "",
+        "| Section | Gemini | Edge | Total | Done |",
+        "|---|---|---|---|---|",
+    ]
+    for name, (g, e) in sections.items():
+        out.append(f"| {name} | {g} | {e} | {g + e} | {_pct(g, g + e)} |")
+    out += ["", "### Daily history", "", "| Date | Items moved to Gemini |", "|---|---|"]
+    out += [f"| {d} | {n} |" for d, n in sorted(history.items(), reverse=True)] or ["| — | 0 |"]
+    return "\n".join(out)
+
+
+TRACKER_START, TRACKER_END = "<!-- AUTO:START -->", "<!-- AUTO:END -->"
+TRACKER_TEMPLATE = f"""# Gemini Bangla audio migration tracker
+
+Goal: every narration clip (journeys first, then blogs) moves from the edge-tts
+voice to the Gemini Bangla voice (`gemini-3.8-flash-tts`, `bn-in-podcaster-1`),
+free tier only. A clip not yet redone keeps its edge-tts audio.
+
+## Progress
+
+{TRACKER_START}
+{TRACKER_END}
+
+## Next steps
+
+Claude: read this file at the start of every session, continue from the first
+unchecked step, and record what you did or improved below.
+
+- [ ] Check the latest "Daily Gemini Bangla audio" workflow run on GitHub; fix failures.
+- [ ] Keep the free tier: never link billing, never add API keys/projects to get more quota.
+
+## Notes / improvement log
+"""
+
+
+def splice_tracker(existing, auto):
+    """Replace only the auto-generated block; hand-written notes are kept."""
+    text = existing if existing and TRACKER_START in existing else TRACKER_TEMPLATE
+    head, rest = text.split(TRACKER_START, 1)
+    return f"{head}{TRACKER_START}\n{auto}\n{TRACKER_END}{rest.split(TRACKER_END, 1)[1]}"
+
+
 # ---- collect items ---------------------------------------------------------
 
 def list_files(d: Path, exts):
-    return [p for p in d.rglob("*") if p.suffix in exts] if d.exists() else []
+    return sorted(p for p in d.rglob("*") if p.suffix in exts) if d.exists() else []
 
 
 def _audio_flag(v):
@@ -394,6 +465,23 @@ def gemini_item(segments):
     return bytes(audio), timed, t
 
 
+def write_tracker(items, manifest):
+    rows, left = [], 0
+    for it in items:
+        if it["audio"] is False or (it["audio"] is not True and len(it["text"]) > MAX_CHARS):
+            continue
+        done = manifest.get(it["key"], {}).get("hash") == content_hash(it["text"])
+        rows.append((it["key"], done))
+        if not done:
+            left += len(group_segments(segment_text(it["text"]), GEMINI_CHARS))
+    history = Counter(v["generatedAt"][:10] for v in manifest.values()
+                      if v.get("voice") == VOICE and v.get("generatedAt"))
+    old = TRACKER_PATH.read_text(encoding="utf-8") if TRACKER_PATH.exists() else None
+    auto = render_tracker(rows, left, dict(history), time.strftime("%Y-%m-%d", time.gmtime()))
+    TRACKER_PATH.write_text(splice_tracker(old, auto), encoding="utf-8")
+    log(f"Tracker updated: {TRACKER_PATH.relative_to(ROOT)}")
+
+
 # ---- main ------------------------------------------------------------------
 
 def main():
@@ -507,6 +595,8 @@ def main():
                     del manifest[key]
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
                                  encoding="utf-8")
+        if ENGINE == "gemini" and not ONLY:
+            write_tracker(items, manifest)
 
     log(f"{'[dry-run] ' if DRY else ''}Done. generated={generated}, unchanged={skipped}, "
         f"over-cap={too_large}, failed={failed}, audio-items={len(seen)}, "

@@ -35,5 +35,36 @@ class DailyQuota(unittest.TestCase):
         self.assertFalse(ga.is_daily_quota('"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"'))
 
 
+class Tracker(unittest.TestCase):
+    def test_render_summarises_progress_per_section_and_next_item(self):
+        md = ga.render_tracker(
+            rows=[("jstep:kafka:0", True), ("jstep:kafka:1", False), ("blog:a", False)],
+            requests_left=2,
+            history={"2026-12-01": 1},
+            today="2026-12-01",
+        )
+        for line in [
+            "**Overall: 1 / 3 items on Gemini (33%)**",
+            "| Journey: kafka | 1 | 1 | 2 | 50% |",
+            "| Blogs | 0 | 1 | 1 | 0% |",
+            "Next up: `jstep:kafka:1`",
+            "~2 requests left (~1 day at 10/day)",
+            "| 2026-12-01 | 1 |",
+        ]:
+            self.assertIn(line, md)
+
+    def test_splice_replaces_only_the_auto_block(self):
+        old = "Intro\n<!-- AUTO:START -->\nold\n<!-- AUTO:END -->\nNotes\n"
+        self.assertEqual(
+            ga.splice_tracker(old, "new"),
+            "Intro\n<!-- AUTO:START -->\nnew\n<!-- AUTO:END -->\nNotes\n",
+        )
+
+    def test_splice_creates_file_with_notes_section_when_missing(self):
+        md = ga.splice_tracker(None, "new")
+        self.assertIn("<!-- AUTO:START -->\nnew\n<!-- AUTO:END -->", md)
+        self.assertIn("## Next steps", md)
+
+
 if __name__ == "__main__":
     unittest.main()
