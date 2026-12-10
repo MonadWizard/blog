@@ -85,7 +85,7 @@ The preview server serves exactly what GitHub Pages will serve. Use this to catc
 ## Adding a Blog Post
 
 1. Create a file: `src/content/blog/YYYY-MM-DD-my-post.md`
-2. Add the required frontmatter (see `.claude/skills/blog-post.md`)
+2. Add the required frontmatter (see `.claude/skills/topic/blog.md`)
 3. Write content in Markdown below the `---` separator
 4. The dev server picks up the new file automatically — visit the post URL to preview
 
