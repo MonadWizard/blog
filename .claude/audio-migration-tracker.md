@@ -7,17 +7,17 @@ free tier only. A clip not yet redone keeps its edge-tts audio.
 ## Progress
 
 <!-- AUTO:START -->
-_Auto-updated by `scripts/generate_audio.py` (TTS_ENGINE=gemini). Last run: 2026-12-07._
+_Auto-updated by `scripts/generate_audio.py` (TTS_ENGINE=gemini). Last run: 2026-12-10._
 
-**Overall: 69 / 1256 items on Gemini (5%)** · still edge-tts: 1187
+**Overall: 91 / 1256 items on Gemini (7%)** · still edge-tts: 1165
 
-~1589 requests left (~80 days at 20/day)
+~1567 requests left (~79 days at 20/day)
 
-Next up: `jstep:apache-kafka-mastery-journey:69`
+Next up: `jstep:apache-kafka-mastery-journey:91`
 
 | Section | Gemini | Edge | Total | Done |
 |---|---|---|---|---|
-| Journey: apache-kafka-mastery-journey | 69 | 79 | 148 | 47% |
+| Journey: apache-kafka-mastery-journey | 91 | 57 | 148 | 61% |
 | Journey: git-mastery-journey | 0 | 369 | 369 | 0% |
 | Journey: security-mastery-journey | 0 | 491 | 491 | 0% |
 | Journey: system-design-mastery-journey | 0 | 240 | 240 | 0% |
@@ -27,6 +27,7 @@ Next up: `jstep:apache-kafka-mastery-journey:69`
 
 | Date | Items moved to Gemini |
 |---|---|
+| 2026-12-10 | 22 |
 | 2026-12-07 | 22 |
 | 2026-12-02 | 18 |
 | 2026-12-01 | 29 |
@@ -50,3 +51,4 @@ unchecked step, and record what you did or improved below.
 - 2026-12-01 — 14:03 local batch after quota reset: 20 more Kafka steps (flash then flash-lite). Total 29/1256. Next: `jstep:apache-kafka-mastery-journey:29`. Only one Google project may be used (user offered projects 2/3 to run in addition — declined; switching to a single other project is fine if the user picks one).
 - 2026-12-02 — 11:03 UTC local batch: 18 Kafka steps (29–46; flash 9, flash-lite 9), stopped at both free limits. Total 47/1256. Next: `jstep:apache-kafka-mastery-journey:47`. Audio tests pass (8/8). "Requests left" estimate rose 1299 → 1611 because the system-design journey Bangla expansion (e3a1209) made those steps longer. CI run 46821649894 (2026-12-02 06:03 UTC) failed at "Generate today's audio" — logs need GitHub login; most likely the `GEMINI_API_KEY` secret is still missing (script exits when it's unset). Secret step stays open.
 - 2026-12-07 — Local batch: 22 Kafka steps (47–68), stopped at both free limits. Total 69/1256. Next: `jstep:apache-kafka-mastery-journey:69`. Audio tests pass (8/8). Daily CI failed again on 12-03, 12-04, 12-05 and 12-06 at "Generate today's audio", the same failure as before, so the `GEMINI_API_KEY` secret is most likely still missing. Note: the CI runs start at ~17:20 UTC, not the scheduled 08:30 (GitHub cron delay).
+- 2026-12-10 — Local batch: 22 Kafka steps (69–90), stopped at both free limits. Total 91/1256. Next: `jstep:apache-kafka-mastery-journey:91`. Audio tests pass (8/8). Daily CI failed again every day 12-05 to 12-09 (cause not confirmed: logs need GitHub login; `GEMINI_API_KEY` secret still the likely one).
